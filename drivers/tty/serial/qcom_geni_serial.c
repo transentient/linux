@@ -56,6 +56,7 @@
 #define TX_STOP_BIT_LEN_2		2
 
 /* SE_UART_RX_TRANS_CFG */
+#define UART_RX_STALE_CHAR_EN		BIT(1)
 #define UART_RX_PAR_EN			BIT(4)
 
 /* SE_UART_RX_WORD_LEN */
@@ -1374,6 +1375,8 @@ static int qcom_geni_serial_port_setup(struct uart_port *uport)
 		return ret;
 
 	writel(rxstale, uport->membase + SE_UART_RX_STALE_CNT);
+	writel(readl(uport->membase + SE_UART_RX_TRANS_CFG) | UART_RX_STALE_CHAR_EN,
+	       uport->membase + SE_UART_RX_TRANS_CFG);
 
 	pin_swap = readl(uport->membase + SE_UART_IO_MACRO_CTRL);
 	if (port->rx_tx_swap) {
