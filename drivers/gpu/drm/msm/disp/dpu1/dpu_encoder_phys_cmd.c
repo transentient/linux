@@ -67,8 +67,12 @@ static void _dpu_encoder_phys_cmd_update_intf_cfg(
 	intf_cfg.stream_sel = cmd_enc->stream_sel;
 	intf_cfg.mode_3d = dpu_encoder_helper_get_3d_blend_mode(phys_enc);
 	intf_cfg.dsc = dpu_encoder_helper_get_dsc(phys_enc);
-	if (intf_cfg.mode_3d && phys_enc->hw_pp->merge_3d)
-		intf_cfg.merge_3d = phys_enc->hw_pp->merge_3d->idx;
+	if (phys_enc->hw_pp->merge_3d) {
+		if (intf_cfg.mode_3d)
+			intf_cfg.merge_3d = phys_enc->hw_pp->merge_3d->idx;
+		else
+			intf_cfg.merge_3d_dis = phys_enc->hw_pp->merge_3d->idx;
+	}
 	ctl->ops.setup_intf_cfg(ctl, &intf_cfg);
 
 	/* setup which pp blk will connect to this intf */
@@ -460,14 +464,11 @@ static void dpu_encoder_phys_cmd_enable_helper(
 		struct dpu_encoder_phys *phys_enc)
 {
 	struct dpu_hw_ctl *ctl;
-	u32 mode_3d;
 
 	if (!phys_enc->hw_pp) {
 		DPU_ERROR("invalid arg(s), encoder %d\n", phys_enc != NULL);
 		return;
 	}
-
-	mode_3d = dpu_encoder_helper_get_3d_blend_mode(phys_enc);
 
 	dpu_encoder_helper_split_config(phys_enc, phys_enc->hw_intf->idx);
 
@@ -475,8 +476,7 @@ static void dpu_encoder_phys_cmd_enable_helper(
 
 	ctl = phys_enc->hw_ctl;
 	ctl->ops.update_pending_flush_intf(ctl, phys_enc->hw_intf->idx);
-	if (mode_3d && ctl->ops.update_pending_flush_merge_3d &&
-	    phys_enc->hw_pp->merge_3d)
+	if (ctl->ops.update_pending_flush_merge_3d && phys_enc->hw_pp->merge_3d)
 		ctl->ops.update_pending_flush_merge_3d(ctl, phys_enc->hw_pp->merge_3d->idx);
 }
 

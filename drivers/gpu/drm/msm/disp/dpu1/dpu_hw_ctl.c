@@ -475,6 +475,8 @@ static void dpu_hw_ctl_clear_all_blendstages(struct dpu_hw_ctl *ctx)
 		DPU_REG_WRITE(c, CTL_LAYER_EXT(mixer_id), 0);
 		DPU_REG_WRITE(c, CTL_LAYER_EXT2(mixer_id), 0);
 		DPU_REG_WRITE(c, CTL_LAYER_EXT3(mixer_id), 0);
+		if (ctx->mdss_ver->core_major_ver >= 9)
+			DPU_REG_WRITE(c, CTL_LAYER_EXT4(mixer_id), 0);
 	}
 
 	DPU_REG_WRITE(c, CTL_FETCH_PIPE_ACTIVE, 0);
@@ -609,6 +611,8 @@ static void dpu_hw_ctl_intf_cfg_v1(struct dpu_hw_ctl *ctx,
 
 	if (cfg->merge_3d)
 		merge_3d_active |= BIT(cfg->merge_3d - MERGE_3D_0);
+	else if (cfg->merge_3d_dis)
+		merge_3d_active &= ~BIT(cfg->merge_3d_dis - MERGE_3D_0);
 
 	DPU_REG_WRITE(c, CTL_TOP, mode_sel);
 	DPU_REG_WRITE(c, CTL_INTF_ACTIVE, intf_active);

@@ -52,6 +52,7 @@ struct dpu_hw_intf_cfg {
 	enum dpu_wb wb;
 	enum dpu_3d_blend_mode mode_3d;
 	enum dpu_merge_3d merge_3d;
+	enum dpu_merge_3d merge_3d_dis;
 	enum dpu_ctl_mode_sel intf_mode_sel;
 	enum dpu_cdm cdm;
 	int stream_sel;
